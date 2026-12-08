@@ -159,7 +159,7 @@ let mergedResults=null, rankFilter='Gabungan';
 function apiUrl(){
  const q=new URLSearchParams(location.search).get('api');
  if(q){localStorage.setItem('tka_api',q);return q}
- return localStorage.getItem('tka_api')||'https://script.google.com/macros/s/AKfycbzD9DR6eDI4KbQA2ZreizN62Yrs_-kmlDlkHo9-YcAAAflCERQgVJL6kZmZuWhBfNf7RQ/exec';
+ return localStorage.getItem('tka_api')||'https://script.google.com/macros/s/AKfycbw1HCO2qOAVjjdRlk_S8EkVO-1fapTUxqsVbRPlIGnddKirA0edcWIODdOT8WlZb4LnaA/exec';
 }
 function sendResult(rec){
  const url=apiUrl(); if(!url)return;
