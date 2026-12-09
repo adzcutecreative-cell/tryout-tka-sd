@@ -32,6 +32,22 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{border-bottom:1px
 .score{font-size:64px;font-weight:900;color:var(--blue);text-align:center}
 details{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0}summary{cursor:pointer;font-weight:700}
 .small{color:var(--mut);font-size:14px}.ok{color:var(--ok);font-weight:700}
+.livepanel{margin-top:16px;border-radius:16px;padding:16px;color:#fff;background:linear-gradient(135deg,#073763,#0b4ea2 55%,#1677d2);box-shadow:0 10px 26px rgba(11,78,162,.25)}
+.livehead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.livedot{display:inline-block;width:11px;height:11px;border-radius:50%;background:#ff3b30;margin-right:8px;box-shadow:0 0 0 0 rgba(255,59,48,.7);animation:livepulse 1.4s infinite}
+@keyframes livepulse{70%{box-shadow:0 0 0 10px rgba(255,59,48,0)}100%{box-shadow:0 0 0 0 rgba(255,59,48,0)}}
+.livepanel.paused .livedot{background:#fbbf24;animation:none}
+.livetitle{font-size:20px;font-weight:900;letter-spacing:.02em}
+.livecount{font-variant-numeric:tabular-nums;font-weight:800;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:5px 12px}
+.livebar{height:6px;background:rgba(255,255,255,.25);border-radius:999px;overflow:hidden;margin-top:12px}
+.livebar>div{height:100%;background:#7dd3fc;border-radius:999px;transition:width 1s linear}
+.livestats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:14px}
+.livestat{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:10px 12px}
+.livestat b{display:block;font-size:24px;line-height:1.1}.livestat span{font-size:12px;opacity:.88}
+.livepanel button{background:#fff;color:var(--blue);padding:9px 14px}.livepanel button.ghost{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.4)}
+.newbadge{display:inline-block;background:#dcfce7;color:#166534;border-radius:999px;padding:3px 10px;font-weight:800;font-size:13px;margin-left:8px}
+tr.newrow{animation:newflash 2.4s ease-out}
+@keyframes newflash{0%{background:#bbf7d0}100%{background:transparent}}
 .rank1{background:#fff7d6}.rank2{background:#f1f5f9}.rank3{background:#fdf0e3}.medal{font-size:18px}
 @media(max-width:640px){header{padding:14px}header img{width:58px;height:58px}.card{padding:16px}.qtext{font-size:17px}}
 </style></head><body><div class="wrap">
@@ -63,6 +79,18 @@ details{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin
 <div class="topbar"><h2 style="margin:0">Halaman Guru</h2><button class="ghost" onclick="show('home')">← Kembali</button></div>
 <div id="pinBox"></div>
 <div id="teacherMain" class="hidden">
+<div class="livepanel" id="livePanel">
+<div class="livehead"><div><span class="livedot"></span><span class="livetitle">LIVESCORE TRYOUT TKA</span><span class="newbadge hidden" id="liveNewBadge"></span><div class="small" style="color:#dbeafe" id="liveStatus">Menyiapkan livescore…</div></div><div class="livecount" id="liveCountdown">Refresh 15 dtk</div></div>
+<div class="livebar"><div id="liveBarFill" style="width:100%"></div></div>
+<div class="livestats">
+<div class="livestat"><b id="liveTotal">0</b><span>Total hasil masuk</span></div>
+<div class="livestat"><b id="liveParticipants">0</b><span>Peserta</span></div>
+<div class="livestat"><b id="liveTop">-</b><span>Nilai tertinggi</span></div>
+<div class="livestat"><b id="liveAvg">-</b><span>Rata-rata nilai</span></div>
+<div class="livestat"><b id="liveUpdated" style="font-size:17px;padding-top:4px">-</b><span>Terakhir diperbarui</span></div>
+</div>
+<div class="row" style="margin-top:12px"><button onclick="refreshLiveNow()">↻ Refresh Sekarang</button><button class="ghost" id="liveToggleBtn" onclick="toggleLiveScore()">⏸ Jeda Livescore</button></div>
+</div>
 <div class="row"><button onclick="teacherTab('rekap')">Rekap Hasil</button><button class="ghost" onclick="teacherTab('bank')">Bank Soal &amp; Pembahasan</button><button class="ghost" onclick="exportRecap()">Ekspor CSV Rekap</button><button class="ghost" onclick="exportBank()">Ekspor CSV Bank Soal</button></div>
 <div style="border:1.5px solid var(--line);border-radius:14px;padding:14px;margin-top:16px;background:var(--sky)">
 <strong>Rekap Gabungan Semua Device (Google Sheets)</strong>
@@ -84,7 +112,7 @@ const $=id=>document.getElementById(id);
 function saveBank(){localStorage.setItem('tka_bank',JSON.stringify(bank))}
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function show(id){['home','exam','result','teacher'].forEach(x=>$(x).classList.toggle('hidden',x!==id));window.scrollTo(0,0)}
+function show(id){['home','exam','result','teacher'].forEach(x=>$(x).classList.toggle('hidden',x!==id));if(id!=='teacher'&&typeof stopLiveScore==='function')stopLiveScore();window.scrollTo(0,0)}
 function counts(){ $('mathBank').textContent=bank.filter(q=>q.subject==='Matematika').length; $('indoBank').textContent=bank.filter(q=>q.subject==='Bahasa Indonesia').length; }
 counts();
 function pickExam(sub){
@@ -152,10 +180,56 @@ function renderPin(){
 }
 function setupPin(){const p=$('pinInput').value;if(p.length<6){alert('PIN minimal 6 karakter');return}localStorage.setItem('tka_pin',p);enterTeacher()}
 function loginPin(){if($('pinInput').value===localStorage.getItem('tka_pin'))enterTeacher();else alert('PIN salah')}
-function enterTeacher(){$('pinBox').innerHTML='';$('teacherMain').classList.remove('hidden');teacherTab('rekap')}
-function teacherTab(t){$('rekapBox').classList.toggle('hidden',t!=='rekap');$('bankBox').classList.toggle('hidden',t!=='bank');if(t==='rekap')renderRecap();else renderBank()}
+function enterTeacher(){$('pinBox').innerHTML='';$('teacherMain').classList.remove('hidden');teacherTab('rekap');startLiveScore()}
+function teacherTab(t){$('rekapBox').classList.toggle('hidden',t!=='rekap');$('bankBox').classList.toggle('hidden',t!=='bank');if(t==='rekap'){renderRecap();if(liveWanted&&!liveTimer)startLiveScore()}else{pauseLiveTimer();renderBank()}}
 // Rekap gabungan Google Sheets + ranking
 let mergedResults=null, rankFilter='Gabungan';
+// Livescore ala CASN: refresh rekap gabungan otomatis tiap 15 detik di halaman guru
+const LIVE_INTERVAL=15;
+let liveTimer=null,liveSeconds=LIVE_INTERVAL,livePaused=false,liveWanted=false,liveLoading=false,liveSeenIds=null,newLiveIds=new Set();
+function liveClock(d){return d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}
+function updateLiveCountdown(){
+ const c=$('liveCountdown'),bar=$('liveBarFill'); if(!c)return;
+ c.textContent=livePaused?'Livescore dijeda':(liveLoading?'Memperbarui…':'Refresh '+liveSeconds+' dtk');
+ if(bar)bar.style.width=(livePaused?100:Math.max(0,liveSeconds/LIVE_INTERVAL*100))+'%';
+ const panel=$('livePanel'); if(panel)panel.classList.toggle('paused',livePaused);
+ const btn=$('liveToggleBtn'); if(btn)btn.textContent=livePaused?'▶ Lanjutkan Livescore':'⏸ Jeda Livescore';
+}
+function updateLiveStats(all){
+ const rows=all||mergedResults||JSON.parse(localStorage.getItem('tka_results')||'[]');
+ const names=new Set(rows.map(r=>String(r.name||'').trim().toLowerCase()).filter(Boolean));
+ $('liveTotal').textContent=rows.length;
+ $('liveParticipants').textContent=names.size;
+ $('liveTop').textContent=rows.length?Math.max(...rows.map(r=>Number(r.score)||0)):'-';
+ $('liveAvg').textContent=rows.length?Math.round(rows.reduce((s,r)=>s+(Number(r.score)||0),0)/rows.length):'-';
+}
+function pauseLiveTimer(){if(liveTimer){clearInterval(liveTimer);liveTimer=null}}
+function stopLiveScore(){liveWanted=false;pauseLiveTimer()}
+function startLiveScore(){
+ liveWanted=true; livePaused=false; liveSeconds=LIVE_INTERVAL;
+ renderRecap(); updateLiveCountdown();
+ refreshLiveNow();
+ pauseLiveTimer();
+ liveTimer=setInterval(()=>{
+  if(livePaused||document.hidden||$('teacher').classList.contains('hidden')||$('teacherMain').classList.contains('hidden'))return;
+  if(liveLoading)return;
+  liveSeconds--;
+  if(liveSeconds<=0){liveSeconds=LIVE_INTERVAL;refreshLiveNow()}
+  updateLiveCountdown();
+ },1000);
+}
+function toggleLiveScore(){
+ livePaused=!livePaused; liveSeconds=LIVE_INTERVAL;
+ $('liveStatus').textContent=livePaused?'Livescore dijeda. Ranking tidak diperbarui otomatis.':'Livescore aktif — memperbarui otomatis tiap '+LIVE_INTERVAL+' detik.';
+ updateLiveCountdown();
+ if(!livePaused)refreshLiveNow();
+}
+async function refreshLiveNow(){
+ if(liveLoading)return;
+ liveSeconds=LIVE_INTERVAL; updateLiveCountdown();
+ await loadCombined(true);
+ updateLiveCountdown();
+}
 function apiUrl(){
  const q=new URLSearchParams(location.search).get('api');
  if(q){localStorage.setItem('tka_api',q);return q}
@@ -176,18 +250,31 @@ function mergeResults(local,remote){
  [...remote,...local].forEach(r=>{if(r&&r.name!==undefined)map.set(recKey(r),r)});
  return [...map.values()];
 }
-async function loadCombined(){
+async function loadCombined(silent){
  const url=apiUrl();
- if(!url){$('apiStatus').textContent='URL endpoint belum diatur.';return}
- $('apiStatus').textContent='Memuat rekap gabungan dari spreadsheet…';
+ if(!url){$('apiStatus').textContent='URL endpoint belum diatur.';$('liveStatus').textContent='URL endpoint belum diatur — livescore menampilkan rekap lokal.';renderRecap();return}
+ if(liveLoading)return; liveLoading=true; updateLiveCountdown();
+ if(!silent)$('apiStatus').textContent='Memuat rekap gabungan dari spreadsheet…';
  try{
-  const res=await fetch(url); const data=await res.json();
+  const res=await fetch(url,{cache:'no-store'}); const data=await res.json();
   const remote=Array.isArray(data)?data:(data.results||[]);
   const local=JSON.parse(localStorage.getItem('tka_results')||'[]');
   mergedResults=mergeResults(local,remote);
+  const ids=new Set(mergedResults.map(recKey));
+  newLiveIds=liveSeenIds?new Set([...ids].filter(id=>!liveSeenIds.has(id))):new Set();
+  liveSeenIds=ids;
+  const now=new Date();
+  $('liveUpdated').textContent=liveClock(now);
+  $('liveStatus').textContent='Livescore aktif — otomatis refresh tiap '+LIVE_INTERVAL+' detik dari semua device.';
+  const badge=$('liveNewBadge');
+  if(newLiveIds.size){badge.textContent='+'+newLiveIds.size+' hasil baru';badge.classList.remove('hidden')}else badge.classList.add('hidden');
   $('apiStatus').textContent=`Rekap gabungan dimuat: ${remote.length} baris dari spreadsheet + ${local.length} lokal = ${mergedResults.length} hasil unik.`;
   renderRecap();
- }catch(e){$('apiStatus').textContent='Gagal memuat dari spreadsheet. Periksa URL endpoint dan akses deploy (Anyone). Rekap lokal tetap ditampilkan.'}
+ }catch(e){
+  $('apiStatus').textContent='Gagal memuat dari spreadsheet. Periksa URL endpoint dan akses deploy (Anyone). Rekap lokal tetap ditampilkan.';
+  $('liveStatus').textContent='Koneksi ke spreadsheet gagal — mencoba lagi pada refresh berikutnya.';
+  renderRecap();
+ }finally{liveLoading=false;updateLiveCountdown()}
 }
 function setRankFilter(f){rankFilter=f;renderRecap()}
 function ranked(all){
@@ -197,6 +284,7 @@ function ranked(all){
 function renderRecap(){
  const inp=$('apiUrlInput'); if(inp&&document.activeElement!==inp)inp.value=apiUrl();
  const all=mergedResults||JSON.parse(localStorage.getItem('tka_results')||'[]');
+ updateLiveStats(all);
  const filters=['Gabungan','Matematika','Bahasa Indonesia'].map(f=>`<button class="${f===rankFilter?'':'ghost'}" onclick="setRankFilter('${f}')">${f}</button>`).join('');
  let h=`<h3 style="color:var(--blue)">Ranking ${rankFilter}${mergedResults?' (gabungan semua device)':' (lokal perangkat ini)'}</h3><div class="row" style="margin:0 0 12px">${filters}</div>`;
  const rows=ranked(all);
@@ -204,7 +292,7 @@ function renderRecap(){
  const avg=Math.round(rows.reduce((s,r)=>s+Number(r.score),0)/rows.length);
  h+=`<p><span class="badge">${rows.length} hasil</span><span class="badge">Rata-rata ${avg}</span><span class="badge">Tertinggi ${Math.max(...rows.map(r=>Number(r.score)))}</span></p><div style="overflow:auto"><table><tr><th>Peringkat</th><th>Nama</th><th>Kelas</th><th>Mata Pelajaran</th><th>Benar</th><th>Nilai</th><th>Waktu</th></tr>`;
  const medal=['🥇','🥈','🥉'];
- h+=rows.map((r,i)=>`<tr class="${i<3?'rank'+(i+1):''}"><td><strong>${i+1}</strong> ${i<3?`<span class="medal">${medal[i]}</span>`:''}</td><td>${esc(r.name)}</td><td>${esc(r.class)}</td><td>${esc(r.subject)}</td><td>${r.correct}/${r.total}</td><td><strong>${r.score}</strong></td><td>${new Date(r.date).toLocaleString('id-ID')}</td></tr>`).join('');
+ h+=rows.map((r,i)=>`<tr class="${i<3?'rank'+(i+1):''}${newLiveIds.has(recKey(r))?' newrow':''}"><td><strong>${i+1}</strong> ${i<3?`<span class="medal">${medal[i]}</span>`:''}</td><td>${esc(r.name)}</td><td>${esc(r.class)}</td><td>${esc(r.subject)}</td><td>${r.correct}/${r.total}</td><td><strong>${r.score}</strong></td><td>${new Date(r.date).toLocaleString('id-ID')}</td></tr>`).join('');
  $('rekapBox').innerHTML=h+'</table></div>';
 }
 function renderBank(){

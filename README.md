@@ -16,13 +16,14 @@ Link Pages di atas yang dibagikan ke siswa. Jangan bagikan link repo ini ke sisw
   - Bentuk soal: pilihan ganda sederhana, pilihan ganda kompleks (pilih semua jawaban benar), dan kategori Benar/Salah, sesuai kerangka asesmen TKA SD.
 - **Halaman guru** — dilindungi PIN yang dibuat sendiri saat pertama kali dibuka (minimal 6 karakter, tersimpan di browser perangkat).
   - Pembahasan dan kunci seluruh bank soal, dengan jumlah soal per level C1–C6.
+  - **Livescore ala livescore CASN** — panel LIVE di halaman guru yang **otomatis refresh tiap 15 detik** (ada hitung mundur dan bar progres), menampilkan total hasil masuk, jumlah peserta, nilai tertinggi, rata-rata, dan jam terakhir diperbarui. Hasil yang baru masuk ditandai badge "+N hasil baru" dan barisnya menyala hijau. Ada tombol **Refresh Sekarang** dan **Jeda/Lanjutkan Livescore**. Livescore berhenti saat keluar dari halaman guru dan tidak refresh saat tab browser tidak aktif.
   - Rekap hasil **gabungan dari semua device** lewat Google Sheets, ditampilkan sebagai **ranking** urut nilai tertinggi (peringkat 1–3 ditandai medali), filter Gabungan / Matematika / Bahasa Indonesia.
   - Ekspor CSV ranking dan bank soal (bisa dibuka di Excel/Google Sheets).
   - Impor soal dari CSV spreadsheet.
 
 ## Rekap gabungan semua device
 
-Endpoint Google Sheets sudah tertanam di webapp, jadi hasil tryout dari laptop dan HP mana pun otomatis terkirim ke spreadsheet rekap guru. Guru cukup membuka **Halaman Guru** lalu klik **Muat Rekap Gabungan & Ranking**.
+Endpoint Google Sheets sudah tertanam di webapp, jadi hasil tryout dari laptop dan HP mana pun otomatis terkirim ke spreadsheet rekap guru. Guru cukup membuka **Halaman Guru** dan masuk PIN — **livescore langsung aktif dan ranking diperbarui otomatis tiap 15 detik** tanpa perlu klik apa pun. Tombol **Muat Rekap Gabungan & Ranking** tetap ada untuk memuat manual.
 
 Bila pengiriman gagal (misalnya tidak ada internet), nilai siswa tetap tampil dan hasil tetap tersimpan lokal di perangkat itu.
 
